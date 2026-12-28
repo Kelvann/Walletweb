@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DompetKu</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f1effc;--card:#fff;--text:#1d1840;--mut:#696489;--line:#e2def5;--a:#5b3df5;--b:#c026d3;--in:#04865a;--out:#d42a5b}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#100d24;--card:#1b1738;--text:#efedff;--mut:#a7a2cc;--line:#332d60;--in:#43dca6;--out:#ff7b9f}
+*{box-sizing:border-box;margin:0}
+body{font:15px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--text);padding:16px;min-height:100vh;background:radial-gradient(circle at 0 0,#8b5cf640,transparent 45%),radial-gradient(circle at 100% 35%,#ec489933,transparent 45%),var(--bg)}
+main{max-width:460px;margin:auto;display:grid;gap:14px}
+h1{font-size:30px;font-weight:800}h2{font-size:16px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:10px;box-shadow:0 12px 30px -18px #3b1d9966}
+.wallet{position:relative;overflow:hidden;color:#fff;border-radius:28px;padding:22px;display:grid;gap:12px;background:linear-gradient(135deg,#3b1fc4,#7c2ae8 55%,#c0269f);box-shadow:0 20px 34px -18px #6d28d9}
+.wallet:after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;border:34px solid #ffffff17;right:-80px;top:-90px;pointer-events:none}
+.wallet:before{content:"";width:40px;height:29px;border-radius:7px;background:linear-gradient(135deg,#ffe9a3,#d9a32b)}
+.big{font-size:36px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.row>input,.row>select,.row>button{flex:1;min-width:0}
+input,select,button{font:inherit;width:100%;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--text)}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+button{border:0;color:#fff;font-weight:800;cursor:pointer;background:linear-gradient(90deg,var(--a),var(--b))}
+button:active{transform:scale(.97)}
+.sm{width:auto;flex:none!important;padding:7px 12px;font-size:13px}
+.wallet .sm{position:relative;z-index:1;background:#ffffff2e}
+.wallet small{color:#eee4ff}.wallet .row>small{flex:1;min-width:0;background:#ffffff1f;border-radius:12px;padding:8px;overflow-wrap:anywhere;align-self:stretch}
+small{color:var(--mut)}.in{color:var(--in)}.out{color:var(--out)}
+.bar{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--b))}
+ul{padding:0}li{list-style:none;border-top:1px solid var(--line);padding:11px 0}
+#lang{width:auto;justify-self:end;margin-left:auto;display:block;max-width:460px;padding:8px 14px;border-radius:30px}
+.top{max-width:460px;margin:0 auto 12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="top row"><button type="button" class="sm" id="theme"></button><select id="lang" aria-label="Bahasa / Language"><option value="id">🇮🇩 Indonesia</option><option value="en">🇬🇧 English</option><option value="ms">🇲🇾 Melayu</option><option value="ar">🇸🇦 العربية</option><option value="zh">🇨🇳 中文</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option></select></div>
+<main id="auth">
+  <div class="wallet"><h1>👛 DompetKu</h1><small>Catat uang masuk dan keluar setiap hari.</small></div>
+  <div class="card">
+    <input id="u" placeholder="Username" autocomplete="username">
+    <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+    <button id="login">Masuk</button>
+    <button id="reg">Daftar akun baru</button>
+    <div id="msg" class="out" role="alert"></div>
+  </div>
+</main>
+
+<main id="app" hidden>
+  <div class="row"><div><h2 id="hello"></h2><small id="today"></small></div><button class="sm" id="logout">Keluar</button></div>
+  <div class="wallet">
+    <div class="row"><span>Saldo akhir</span><button class="sm" id="eye">👁 Sembunyikan</button></div>
+    <div class="big" id="end"></div>
+    <div class="row"><small>Saldo awal bulan ini<br><b id="start"></b></small><small>Pemasukan<br><b id="tin"></b></small><small>Pengeluaran<br><b id="tout"></b></small></div>
+  </div>
+  <input type="month" id="month" aria-label="Pilih bulan">
+  <div class="card">
+    <h2>Saldo awal dompet</h2>
+    <div class="row"><input type="number" id="init" min="0" placeholder="Rp"><button id="saveInit">Simpan</button></div>
+  </div>
+  <div class="card">
+    <h2>Tambah transaksi</h2>
+    <div class="row"><select id="type"><option value="out">Pengeluaran</option><option value="in">Pemasukan</option></select><select id="cat"></select></div>
+    <div class="row"><input type="number" id="amt" min="1" placeholder="Jumlah (Rp)"><input type="date" id="date"></div>
+    <input id="note" placeholder="Catatan (opsional)">
+    <button id="add">Tambah</button>
+    <div id="err" class="out" role="alert"></div>
+  </div>
+  <div class="card"><h2>Pengeluaran per kategori</h2><div id="chart"></div></div>
+  <div class="card"><div class="row"><h2>Riwayat</h2><button class="sm" id="csv">Unduh CSV</button></div><ul id="list"></ul></div>
+</main>
+
+<script>
+const EN={'☀️ Terang':'☀️ Light','🌙 Gelap':'🌙 Dark','Catat uang masuk dan keluar setiap hari.':'Track your money in and out every day.','Masuk':'Log in','Daftar akun baru':'Create account','Keluar':'Log out','Saldo akhir':'Ending balance','Saldo awal bulan ini':'Opening this month','Pemasukan':'Income','Pengeluaran':'Expense','Saldo awal dompet':'Wallet starting balance','Simpan':'Save','Tambah transaksi':'Add transaction','Tambah':'Add','Pengeluaran per kategori':'Spending by category','Riwayat':'History','Unduh CSV':'Download CSV','Jumlah (Rp)':'Amount (Rp)','Catatan (opsional)':'Note (optional)',
+'Isi username dan password.':'Enter username and password.','Username sudah dipakai. Pilih yang lain.':'Username is taken. Choose another.','Password minimal 6 karakter.':'Password needs at least 6 characters.','Username atau password salah.':'Wrong username or password.','Halo':'Hello','Belum ada pengeluaran bulan ini.':'No expenses this month.','Belum ada transaksi. Tambahkan yang pertama di atas.':'No transactions yet. Add your first above.','Hapus':'Delete','Yakin hapus?':'Really delete?','👁 Tampilkan':'👁 Show','👁 Sembunyikan':'👁 Hide','Isi jumlah lebih dari 0 dan pilih tanggal.':'Enter an amount above 0 and pick a date.',
+'🍜 Makan':'🍜 Food','🚌 Transportasi':'🚌 Transport','🛒 Belanja':'🛒 Shopping','💡 Tagihan':'💡 Bills','🎮 Hiburan':'🎮 Fun','📦 Lainnya':'📦 Other','💼 Gaji':'💼 Salary','🏪 Usaha':'🏪 Business','🎁 Hadiah':'🎁 Gift'};
+let lang='id';try{lang=localStorage.getItem('dk_lang')||'id'}catch(e){}
+const D={"ms": {"☀️ Terang": "☀️ Cerah", "🌙 Gelap": "🌙 Gelap", "Catat uang masuk dan keluar setiap hari.": "Jejak wang masuk dan keluar setiap hari.", "Masuk": "Log masuk", "Daftar akun baru": "Daftar akaun baharu", "Keluar": "Log keluar", "Saldo akhir": "Baki akhir", "Saldo awal bulan ini": "Baki awal bulan ini", "Pemasukan": "Pendapatan", "Pengeluaran": "Perbelanjaan", "Saldo awal dompet": "Baki permulaan dompet", "Simpan": "Simpan", "Tambah transaksi": "Tambah transaksi", "Tambah": "Tambah", "Pengeluaran per kategori": "Perbelanjaan mengikut kategori", "Riwayat": "Sejarah", "Unduh CSV": "Muat turun CSV", "Jumlah (Rp)": "Jumlah (Rp)", "Catatan (opsional)": "Catatan (pilihan)", "Isi username dan password.": "Isi nama pengguna dan kata laluan.", "Username sudah dipakai. Pilih yang lain.": "Nama pengguna sudah digunakan.", "Password minimal 6 karakter.": "Kata laluan sekurang-kurangnya 6 aksara.", "Username atau password salah.": "Nama pengguna atau kata laluan salah.", "Halo": "Helo", "Belum ada pengeluaran bulan ini.": "Tiada perbelanjaan bulan ini.", "Belum ada transaksi. Tambahkan yang pertama di atas.": "Belum ada transaksi.", "Hapus": "Padam", "Yakin hapus?": "Pasti padam?", "👁 Tampilkan": "👁 Tunjuk", "👁 Sembunyikan": "👁 Sembunyi", "Isi jumlah lebih dari 0 dan pilih tanggal.": "Isi jumlah melebihi 0 dan pilih tarikh.", "🍜 Makan": "🍜 Makanan", "🚌 Transportasi": "🚌 Pengangkutan", "🛒 Belanja": "🛒 Beli-belah", "💡 Tagihan": "💡 Bil", "🎮 Hiburan": "🎮 Hiburan", "📦 Lainnya": "📦 Lain-lain", "💼 Gaji": "💼 Gaji", "🏪 Usaha": "🏪 Perniagaan", "🎁 Hadiah": "🎁 Hadiah"}, "ar": {"☀️ Terang": "☀️ فاتح", "🌙 Gelap": "🌙 داكن", "Catat uang masuk dan keluar setiap hari.": "تابع دخلك ومصروفك كل يوم.", "Masuk": "تسجيل الدخول", "Daftar akun baru": "إنشاء حساب", "Keluar": "تسجيل الخروج", "Saldo akhir": "الرصيد الختامي", "Saldo awal bulan ini": "رصيد بداية الشهر", "Pemasukan": "الدخل", "Pengeluaran": "المصروف", "Saldo awal dompet": "الرصيد الأولي للمحفظة", "Simpan": "حفظ", "Tambah transaksi": "إضافة معاملة", "Tambah": "إضافة", "Pengeluaran per kategori": "المصروف حسب الفئة", "Riwayat": "السجل", "Unduh CSV": "تنزيل CSV", "Jumlah (Rp)": "المبلغ (Rp)", "Catatan (opsional)": "ملاحظة (اختياري)", "Isi username dan password.": "أدخل اسم المستخدم وكلمة المرور.", "Username sudah dipakai. Pilih yang lain.": "اسم المستخدم مستخدم بالفعل.", "Password minimal 6 karakter.": "كلمة المرور 6 أحرف على الأقل.", "Username atau password salah.": "اسم المستخدم أو كلمة المرور خطأ.", "Halo": "مرحباً", "Belum ada pengeluaran bulan ini.": "لا مصروفات هذا الشهر.", "Belum ada transaksi. Tambahkan yang pertama di atas.": "لا توجد معاملات بعد.", "Hapus": "حذف", "Yakin hapus?": "تأكيد الحذف؟", "👁 Tampilkan": "👁 إظهار", "👁 Sembunyikan": "👁 إخفاء", "Isi jumlah lebih dari 0 dan pilih tanggal.": "أدخل مبلغاً أكبر من 0 واختر التاريخ.", "🍜 Makan": "🍜 طعام", "🚌 Transportasi": "🚌 مواصلات", "🛒 Belanja": "🛒 تسوق", "💡 Tagihan": "💡 فواتير", "🎮 Hiburan": "🎮 ترفيه", "📦 Lainnya": "📦 أخرى", "💼 Gaji": "💼 راتب", "🏪 Usaha": "🏪 تجارة", "🎁 Hadiah": "🎁 هدية"}, "zh": {"☀️ Terang": "☀️ 浅色", "🌙 Gelap": "🌙 深色", "Catat uang masuk dan keluar setiap hari.": "每天记录收入和支出。", "Masuk": "登录", "Daftar akun baru": "注册新账户", "Keluar": "退出", "Saldo akhir": "期末余额", "Saldo awal bulan ini": "本月期初", "Pemasukan": "收入", "Pengeluaran": "支出", "Saldo awal dompet": "钱包初始余额", "Simpan": "保存", "Tambah transaksi": "添加记录", "Tambah": "添加", "Pengeluaran per kategori": "分类支出", "Riwayat": "历史记录", "Unduh CSV": "下载 CSV", "Jumlah (Rp)": "金额 (Rp)", "Catatan (opsional)": "备注（可选）", "Isi username dan password.": "请输入用户名和密码。", "Username sudah dipakai. Pilih yang lain.": "用户名已被使用。", "Password minimal 6 karakter.": "密码至少6个字符。", "Username atau password salah.": "用户名或密码错误。", "Halo": "你好", "Belum ada pengeluaran bulan ini.": "本月暂无支出。", "Belum ada transaksi. Tambahkan yang pertama di atas.": "暂无记录。", "Hapus": "删除", "Yakin hapus?": "确认删除？", "👁 Tampilkan": "👁 显示", "👁 Sembunyikan": "👁 隐藏", "Isi jumlah lebih dari 0 dan pilih tanggal.": "请输入大于0的金额并选择日期。", "🍜 Makan": "🍜 餐饮", "🚌 Transportasi": "🚌 交通", "🛒 Belanja": "🛒 购物", "💡 Tagihan": "💡 账单", "🎮 Hiburan": "🎮 娱乐", "📦 Lainnya": "📦 其他", "💼 Gaji": "💼 工资", "🏪 Usaha": "🏪 生意", "🎁 Hadiah": "🎁 礼物"}, "ja": {"☀️ Terang": "☀️ ライト", "🌙 Gelap": "🌙 ダーク", "Catat uang masuk dan keluar setiap hari.": "毎日の収入と支出を記録。", "Masuk": "ログイン", "Daftar akun baru": "新規登録", "Keluar": "ログアウト", "Saldo akhir": "残高", "Saldo awal bulan ini": "今月の繰越", "Pemasukan": "収入", "Pengeluaran": "支出", "Saldo awal dompet": "開始残高", "Simpan": "保存", "Tambah transaksi": "取引を追加", "Tambah": "追加", "Pengeluaran per kategori": "カテゴリ別支出", "Riwayat": "履歴", "Unduh CSV": "CSVを保存", "Jumlah (Rp)": "金額 (Rp)", "Catatan (opsional)": "メモ（任意）", "Isi username dan password.": "ユーザー名とパスワードを入力してください。", "Username sudah dipakai. Pilih yang lain.": "このユーザー名は使用済みです。", "Password minimal 6 karakter.": "パスワードは6文字以上です。", "Username atau password salah.": "ユーザー名またはパスワードが違います。", "Halo": "こんにちは", "Belum ada pengeluaran bulan ini.": "今月の支出はありません。", "Belum ada transaksi. Tambahkan yang pertama di atas.": "取引はまだありません。", "Hapus": "削除", "Yakin hapus?": "本当に削除？", "👁 Tampilkan": "👁 表示", "👁 Sembunyikan": "👁 隠す", "Isi jumlah lebih dari 0 dan pilih tanggal.": "0より大きい金額と日付を入力してください。", "🍜 Makan": "🍜 食費", "🚌 Transportasi": "🚌 交通", "🛒 Belanja": "🛒 買い物", "💡 Tagihan": "💡 請求", "🎮 Hiburan": "🎮 娯楽", "📦 Lainnya": "📦 その他", "💼 Gaji": "💼 給料", "🏪 Usaha": "🏪 事業", "🎁 Hadiah": "🎁 贈り物"}, "ko": {"☀️ Terang": "☀️ 라이트", "🌙 Gelap": "🌙 다크", "Catat uang masuk dan keluar setiap hari.": "매일 수입과 지출을 기록하세요.", "Masuk": "로그인", "Daftar akun baru": "계정 만들기", "Keluar": "로그아웃", "Saldo akhir": "최종 잔액", "Saldo awal bulan ini": "이번 달 시작", "Pemasukan": "수입", "Pengeluaran": "지출", "Saldo awal dompet": "지갑 초기 잔액", "Simpan": "저장", "Tambah transaksi": "거래 추가", "Tambah": "추가", "Pengeluaran per kategori": "카테고리별 지출", "Riwayat": "내역", "Unduh CSV": "CSV 다운로드", "Jumlah (Rp)": "금액 (Rp)", "Catatan (opsional)": "메모 (선택)", "Isi username dan password.": "사용자 이름과 비밀번호를 입력하세요.", "Username sudah dipakai. Pilih yang lain.": "이미 사용 중인 이름입니다.", "Password minimal 6 karakter.": "비밀번호는 6자 이상이어야 합니다.", "Username atau password salah.": "사용자 이름 또는 비밀번호가 틀렸습니다.", "Halo": "안녕하세요", "Belum ada pengeluaran bulan ini.": "이번 달 지출이 없습니다.", "Belum ada transaksi. Tambahkan yang pertama di atas.": "거래가 아직 없습니다.", "Hapus": "삭제", "Yakin hapus?": "삭제할까요?", "👁 Tampilkan": "👁 보기", "👁 Sembunyikan": "👁 숨기기", "Isi jumlah lebih dari 0 dan pilih tanggal.": "0보다 큰 금액과 날짜를 입력하세요.", "🍜 Makan": "🍜 식비", "🚌 Transportasi": "🚌 교통", "🛒 Belanja": "🛒 쇼핑", "💡 Tagihan": "💡 공과금", "🎮 Hiburan": "🎮 여가", "📦 Lainnya": "📦 기타", "💼 Gaji": "💼 급여", "🏪 Usaha": "🏪 사업", "🎁 Hadiah": "🎁 선물"}, "es": {"☀️ Terang": "☀️ Claro", "🌙 Gelap": "🌙 Oscuro", "Catat uang masuk dan keluar setiap hari.": "Registra tus ingresos y gastos cada día.", "Masuk": "Entrar", "Daftar akun baru": "Crear cuenta", "Keluar": "Salir", "Saldo akhir": "Saldo final", "Saldo awal bulan ini": "Saldo inicial del mes", "Pemasukan": "Ingresos", "Pengeluaran": "Gastos", "Saldo awal dompet": "Saldo inicial de la cartera", "Simpan": "Guardar", "Tambah transaksi": "Añadir movimiento", "Tambah": "Añadir", "Pengeluaran per kategori": "Gastos por categoría", "Riwayat": "Historial", "Unduh CSV": "Descargar CSV", "Jumlah (Rp)": "Importe (Rp)", "Catatan (opsional)": "Nota (opcional)", "Isi username dan password.": "Escribe usuario y contraseña.", "Username sudah dipakai. Pilih yang lain.": "Ese usuario ya existe.", "Password minimal 6 karakter.": "La contraseña necesita 6 caracteres.", "Username atau password salah.": "Usuario o contraseña incorrectos.", "Halo": "Hola", "Belum ada pengeluaran bulan ini.": "Sin gastos este mes.", "Belum ada transaksi. Tambahkan yang pertama di atas.": "Aún no hay movimientos.", "Hapus": "Borrar", "Yakin hapus?": "¿Seguro?", "👁 Tampilkan": "👁 Mostrar", "👁 Sembunyikan": "👁 Ocultar", "Isi jumlah lebih dari 0 dan pilih tanggal.": "Escribe un importe mayor que 0 y elige fecha.", "🍜 Makan": "🍜 Comida", "🚌 Transportasi": "🚌 Transporte", "🛒 Belanja": "🛒 Compras", "💡 Tagihan": "💡 Facturas", "🎮 Hiburan": "🎮 Ocio", "📦 Lainnya": "📦 Otros", "💼 Gaji": "💼 Sueldo", "🏪 Usaha": "🏪 Negocio", "🎁 Hadiah": "🎁 Regalo"}, "fr": {"☀️ Terang": "☀️ Clair", "🌙 Gelap": "🌙 Sombre", "Catat uang masuk dan keluar setiap hari.": "Suivez vos revenus et dépenses chaque jour.", "Masuk": "Connexion", "Daftar akun baru": "Créer un compte", "Keluar": "Déconnexion", "Saldo akhir": "Solde final", "Saldo awal bulan ini": "Solde en début de mois", "Pemasukan": "Revenus", "Pengeluaran": "Dépenses", "Saldo awal dompet": "Solde de départ", "Simpan": "Enregistrer", "Tambah transaksi": "Ajouter une opération", "Tambah": "Ajouter", "Pengeluaran per kategori": "Dépenses par catégorie", "Riwayat": "Historique", "Unduh CSV": "Télécharger CSV", "Jumlah (Rp)": "Montant (Rp)", "Catatan (opsional)": "Note (facultatif)", "Isi username dan password.": "Saisissez identifiant et mot de passe.", "Username sudah dipakai. Pilih yang lain.": "Identifiant déjà utilisé.", "Password minimal 6 karakter.": "Mot de passe : 6 caractères minimum.", "Username atau password salah.": "Identifiant ou mot de passe incorrect.", "Halo": "Bonjour", "Belum ada pengeluaran bulan ini.": "Aucune dépense ce mois-ci.", "Belum ada transaksi. Tambahkan yang pertama di atas.": "Aucune opération.", "Hapus": "Supprimer", "Yakin hapus?": "Confirmer ?", "👁 Tampilkan": "👁 Afficher", "👁 Sembunyikan": "👁 Masquer", "Isi jumlah lebih dari 0 dan pilih tanggal.": "Saisissez un montant supérieur à 0 et une date.", "🍜 Makan": "🍜 Repas", "🚌 Transportasi": "🚌 Transport", "🛒 Belanja": "🛒 Courses", "💡 Tagihan": "💡 Factures", "🎮 Hiburan": "🎮 Loisirs", "📦 Lainnya": "📦 Autres", "💼 Gaji": "💼 Salaire", "🏪 Usaha": "🏪 Commerce", "🎁 Hadiah": "🎁 Cadeau"}, "de": {"☀️ Terang": "☀️ Hell", "🌙 Gelap": "🌙 Dunkel", "Catat uang masuk dan keluar setiap hari.": "Erfasse täglich Einnahmen und Ausgaben.", "Masuk": "Anmelden", "Daftar akun baru": "Konto erstellen", "Keluar": "Abmelden", "Saldo akhir": "Endsaldo", "Saldo awal bulan ini": "Monatsanfang", "Pemasukan": "Einnahmen", "Pengeluaran": "Ausgaben", "Saldo awal dompet": "Startguthaben", "Simpan": "Speichern", "Tambah transaksi": "Buchung hinzufügen", "Tambah": "Hinzufügen", "Pengeluaran per kategori": "Ausgaben nach Kategorie", "Riwayat": "Verlauf", "Unduh CSV": "CSV laden", "Jumlah (Rp)": "Betrag (Rp)", "Catatan (opsional)": "Notiz (optional)", "Isi username dan password.": "Benutzername und Passwort eingeben.", "Username sudah dipakai. Pilih yang lain.": "Benutzername ist vergeben.", "Password minimal 6 karakter.": "Passwort braucht 6 Zeichen.", "Username atau password salah.": "Benutzername oder Passwort falsch.", "Halo": "Hallo", "Belum ada pengeluaran bulan ini.": "Keine Ausgaben in diesem Monat.", "Belum ada transaksi. Tambahkan yang pertama di atas.": "Noch keine Buchungen.", "Hapus": "Löschen", "Yakin hapus?": "Wirklich löschen?", "👁 Tampilkan": "👁 Zeigen", "👁 Sembunyikan": "👁 Verbergen", "Isi jumlah lebih dari 0 dan pilih tanggal.": "Betrag über 0 und Datum eingeben.", "🍜 Makan": "🍜 Essen", "🚌 Transportasi": "🚌 Verkehr", "🛒 Belanja": "🛒 Einkauf", "💡 Tagihan": "💡 Rechnungen", "🎮 Hiburan": "🎮 Freizeit", "📦 Lainnya": "📦 Sonstiges", "💼 Gaji": "💼 Gehalt", "🏪 Usaha": "🏪 Geschäft", "🎁 Hadiah": "🎁 Geschenk"}};
+D.en=EN;
+const LOC={"id": "id-ID", "en": "en-GB", "ms": "ms-MY", "ar": "ar-EG", "zh": "zh-CN", "ja": "ja-JP", "ko": "ko-KR", "es": "es-ES", "fr": "fr-FR", "de": "de-DE"};
+const T=s=>D[lang]?.[s]||s;
+const $=id=>document.getElementById(id);
+const mem={};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))??mem[k]}catch(e){return mem[k]}};
+const save=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(16)};
+const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(n).toLocaleString('id-ID');
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const long=s=>new Date(s+'T00:00').toLocaleDateString(LOC[lang]||'id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const CATS={out:['🍜 Makan','🚌 Transportasi','🛒 Belanja','💡 Tagihan','🎮 Hiburan','📦 Lainnya'],in:['💼 Gaji','🏪 Usaha','🎁 Hadiah','📦 Lainnya']};
+let user,data,hidden=false;
+
+function auth(isNew){
+  const name=$('u').value.trim().toLowerCase(),pw=$('p').value,users=load('dk_users')||{};
+  const fail=t=>$('msg').textContent=T(t);
+  if(!name||!pw)return fail('Isi username dan password.');
+  if(isNew){
+    if(Object.hasOwn(users,name))return fail('Username sudah dipakai. Pilih yang lain.');
+    if(pw.length<6)return fail('Password minimal 6 karakter.');
+    users[name]=hash(pw);save('dk_users',users);
+  }else if(!Object.hasOwn(users,name)||users[name]!==hash(pw))return fail('Username atau password salah.');
+  user=name;data=load('dk_data_'+name)||{init:0,tx:[]};
+  $('p')
